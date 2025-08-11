@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Hell Not Loose — Mapy i taktyki</title>
+  <style>
+    :root{
+      --bg-1:#163018; --bg-2:#274827; --accent:#8fbf4f; --danger:#f44336; --card:#27322a; --muted:#bcd8a6;
+      --glass: rgba(255,255,255,0.03);
+      --maxw:1100px;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial; color:#e9f3df;background:var(--bg-1);
+      background-image: radial-gradient(ellipse at 20% 10%, rgba(255,255,255,0.02) 0 10%, transparent 30%),
+                        linear-gradient(135deg,var(--bg-1),var(--bg-2));
+      -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+    }
+    header{padding:28px 18px; text-align:center; border-bottom:3px solid rgba(0,0,0,0.3); background:linear-gradient(180deg, rgba(0,0,0,0.15), transparent)}
+    header h1{margin:0; color:var(--accent); letter-spacing:1px}
+    header p{margin:6px 0 0;color:var(--muted)}
+    .container{max-width:var(--maxw);margin:24px auto;padding:0 16px}
+
+    /* NAV */
+    nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:12px 0}
+    nav button{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--muted);padding:8px 12px;border-radius:6px;cursor:pointer}
+    nav button.active{background:var(--card);color:var(--accent);border-color:rgba(143,191,79,0.14)}
+
+    /* layout */
+    section{background:linear-gradient(180deg, rgba(0,0,0,0.12), transparent); padding:18px;border-radius:10px;margin-bottom:18px;border:1px solid rgba(0,0,0,0.25)}
+    h2{margin:0 0 12px;color:var(--accent)}
+    .lead{color:var(--muted);margin-bottom:12px}
+
+    /* maps grid */
+    .maps-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+    .map-card{background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);border-radius:8px;padding:12px;border:1px solid rgba(255,255,255,0.03);cursor:pointer}
+    .map-card .thumb{height:120px;border-radius:6px;background:linear-gradient(90deg,#273b2c,#12311f);display:flex;align-items:center;justify-content:center;color:var(--muted);font-weight:700}
+    .map-card h3{margin:10px 0 6px;font-size:18px;color:#eaf7d6}
+    .map-card p{margin:0;color:var(--muted);font-size:13px}
+
+    /* details content */
+    .map-details{margin-top:12px;padding:12px;background:var(--glass);border-radius:8px;border:1px solid rgba(0,0,0,0.3)}
+    .sides{display:flex;gap:8px;flex-wrap:wrap}
+    .side{flex:1;min-width:200px;background:rgba(0,0,0,0.12);padding:10px;border-radius:6px}
+    .side h4{margin:0 0 8px;color:var(--accent)}
+    .tips{margin:0;padding-left:18px;color:var(--muted)}
+
+    /* form */
+    form label, form input, form select, form textarea, form button{width:100%}
+    form input, form select, form textarea{padding:8px;border-radius:6px;border:1px solid rgba(0,0,0,0.3);background:transparent;color:var(--muted)}
+    form button{background:var(--accent);color:#06240a;border:none;padding:10px;border-radius:6px;cursor:pointer}
+
+    footer{color:var(--muted);font-size:13px;padding:18px;text-align:center}
+
+    /* small screens */
+    @media (max-width:600px){.sides{flex-direction:column}}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Hell Not Loose</h1>
+    <p>Mapy, miejscówki i podstawowe taktyki — polskie tłumaczenia</p>
+  </header>
+
+  <div class="container">
+    <nav id="mainNav">
+      <button class="active" data-target="intro">Wprowadzenie</button>
+      <button data-target="maps">Mapy</button>
+      <button data-target="tips">Taktyki</button>
+      <button data-target="admin">Dodaj kampy</button>
+    </nav>
+
+    <section id="intro">
+      <h2>Wprowadzenie</h2>
+      <p class="lead">Ta strona to zbiór map i szybkich, przetłumaczonych na polski porad taktycznych do gry <strong>Hell Let Loose</strong> (projekt roboczy "Hell Not Loose"). Dla każdej mapy znajdziesz krótki opis, oraz dwie sekcje: <em>Atak</em> i <em>Obrona</em>. Informacje bazują na przewodnikach i społecznościowych poradach (m.in. ESTNN i Wiki HLL).</p>
+      <p class="lead">Jak korzystać: kliknij <strong>Mapy</strong>, wybierz mapę, a rozwinie się panel z podstawowymi strategiami. Chcesz dodać własne kampy? Użyj formularza w panelu administratora.</p>
+    </section>
+
+    <section id="maps" style="display:block">
+      <h2>Mapy</h2>
+      <p class="lead">Poniżej wszystkie mapy (szybkie opisy). Kliknij mapę, żeby zobaczyć <strong>Atak</strong> / <strong>Obrona</strong> i podstawowe taktyki.</p>
+
+      <div class="maps-grid" id="mapsGrid">
+
+        <!-- We'll include many maps as cards with details inside -->
+
+        <div class="map-card" data-map="omaha">
+          <div class="thumb">Omaha Beach</div>
+          <h3>Omaha Beach</h3>
+          <p>Trudne lądowanie — plaża, wzniesienia i ciężkie ostrzały.</p>
+          <div class="map-details" hidden>
+            <div class="sides">
+              <div class="side">
+                <h4>Atak</h4>
+                <ul class="tips"><li>Wysoki nacisk na komunikację z dowódcą — koordynuj desant i osłony dymne.</li><li>Używaj smoke do przejść przez plażę i flankuj wzdłuż przesmyków.</li></ul>
+              </div>
+              <div class="side">
+                <h4>Obrona</h4>
+                <ul class="tips"><li>Ustaw ciężkie karabiny maszynowe na wzgórzach i osłaniaj podejścia.</li><li>Kontroluj garrisony za linią frontu, blokuj spawn przeciwnika.</li></ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="map-card" data-map="utah">
+          <div class="thumb">Utah Beach</div>
+          <h3>Utah Beach</h3>
+          <p>Szerokie, otwarte pola — faworyzuje snajperów i wsparcie ogniowe.</p>
+          <div class="map-details" hidden>
+            <div class="sides">
+              <div class="side">
+                <h4>Atak</h4>
+                <ul class="tips"><li>Używaj snajperów do redukcji obrony z daleka i koordynuj artylerię.</li><li>Próbuj flanków przez zarośla; trzymaj ścieżki przesunięcia dla piechoty.</li></ul>
+              </div>
+              <div class="side">
+                <h4>Obrona</h4>
+                <ul class="tips"><li>Rozstaw garrisony za naturalnymi osłonami, trzymaj długie linie ognia.</li><li>Wykorzystuj MG i parasol ochronny artylerii, żeby opóźniać natarcie.</li></ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="map-card" data-map="foy">
+          <div class="thumb">Foy</div>
+          <h3>Foy</h3>
+          <p>Las i okopy − duże możliwości flankowania.</p>
+          <div class="map-details" hidden>
+            <div class="sides">
+              <div class="side">
+                <h4>Atak</h4>
+                <ul class="tips"><li>Wykorzystaj lasy do ukrytych przesunięć i flanków.</li><li>Ustaw squad podpór, by oczyszczać okopy przed natarciem.</li></ul>
+              </div>
+              <div class="side">
+                <h4>Obrona</h4>
+                <ul class="tips"><li>Broniąc, trzymaj okopy i punkty widokowe; osłaniaj drogi do flanków.</li><li>Obserwuj pole przed atakami czołgów.</li></ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="map-card" data-map="carentan">
+          <div class="thumb">Carentan</div>
+          <h3>Carentan</h3>
+          <p>Długie ulice i ruiny — dobra widoczność dla snajperów.</p>
+          <div class="map-details" hidden>
+            <div class="sides">
+              <div class="side">
+                <h4>Atak</h4>
+                <ul class="tips"><li>Stosuj dym przy przejściach ulicznych; poruszaj się w zespołach.</li><li>Czystkuj budynki i zabezpieczaj rogi przed zasadzki.</li></ul>
+              </div>
+              <div class="side">
+                <h4>Obrona</h4>
+                <ul class="tips"><li>Ustaw snajperów na wyższych punktach i kontroluj długie linie widzenia.</li><li>Używaj budynków jako spójnej linii obrony.</li></ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="map-card" data-map="purple">
+          <div class="thumb">Purple Heart Lane</div>
+          <h3>Purple Heart Lane</h3>
+          <p>Długie lasy i ciemna atmosfera — dobrze do garrisonów.</p>
+          <div class="map-details" hidden>
+            <div class="sides">
+              <div class="side">
+                <h4>Atak</h4>
+                <ul class="tips"><li>Unikaj otwartych pól; wykorzystuj paddy i lasy do flankowania.</li><li>Buduj garrisony w osłonie drzew.</li></ul>
+              </div>
+              <div class="side">
+                <h4>Obrona</h4>
+                <ul class="tips"><li>Zastawiaj pułapki w wąskich przejściach leśnych i kontroluj drogi komunikacyjne.</li><li>Wykorzystuj mgłę/ciemność do ukrycia pozycji.</li></ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="map-card" data-map="stalingrad">
+          <div class="thumb">Stalingrad</div>
+          <h3>Stalingrad</h3>
+          <p>Miejska ruina — ciasne starcia i budynki do ukrycia garrisonów.</p>
+          <div class="map-details" hidden>
+            <div class="sides">
+              <div class="side">
+                <h4>Atak</h4>
+                <ul class="tips"><li>Przygotuj przeczesy budynków i koordynowane wejścia do ulic.</li><li>Używaj granatów i wsparcia do przełamywania punktów obrony.</li></ul>
+              </div>
+              <div class="side">
+                <h4>Obrona</h4>
+                <ul class="tips"><li>Ukryj garrisony w budynkach blisko głównych dróg, kontroluj skrzyżowania.</li><li>Zadbaj o osłony boczne, by zapobiegać flankom.</li></ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="map-card" data-map="smdm">
+          <div class="thumb">Sainte‑Marie‑du‑Mont</div>
+          <h3>Sainte‑Marie‑du‑Mont</h3>
+          <p>Mieszanka otwartych i ciasnych walk; lasy i pola.</p>
+          <div class="map-details" hidden>
+            <div class="sides">
+              <div class="side">
+                <h4>Atak</h4>
+                <ul class="tips"><li>Ustaw garrisony w lesie, by zabezpieczyć podejścia do wiosek.</li><li>Wykorzystuj zabudowania do krótkich, szybkich natarć.</li></ul>
+              </div>
+              <div class="side">
+                <h4>Obrona</h4>
+                <ul class="tips"><li>Chroń kluczowe drogi i osłaniaj pola widzenia przed snajperami.</li><li>Ustaw zasadzki przy przejściach między polami.</li></ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="map-card" data-map="hurtgen">
+          <div class="thumb">Hürtgen Forest</div>
+          <h3>Hürtgen Forest</h3>
+          <p>Nocny las — podejście skryte, dużo zarośli.</p>
+          <div class="map-details" hidden>
+            <div class="sides">
+              <div class="side">
+                <h4>Atak</h4>
+                <ul class="tips"><li>Wykorzystaj ciche przesunięcia i eskortuj artylerię daleko od dróg.</li><li>Małe zespoły flankujące radzą sobie dobrze.</li></ul>
+              </div>
+              <div class="side">
+                <h4>Obrona</h4>
+                <ul class="tips"><li>Utrzymuj kontrolę nad wąskimi przejściami i pułapkami leśnymi.</li><li>Stawiaj stanowiska strzeleckie między drzewami.</li></ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="map-card" data-map="driel">
+          <div class="thumb">Driel</div>
+          <h3>Driel</h3>
+          <p>Mapa z kościołem łączącym sektory — ostrożnie przy czerwonej strefie.</p>
+          <div class="map-details" hidden>
+            <div class="sides">
+              <div class="side">
+                <h4>Atak</h4>
+                <ul class="tips"><li>Nie wchodź w kościół bez liczebnej przewagi — to czerwony punkt.</li><li>Użyj flanków przy kanałach i mostach.</li></ul>
+              </div>
+              <div class="side">
+                <h4>Obrona</h4>
+                <ul class="tips"><li>Trzymaj kontrolę nad mostami i podejściami do kościoła.</li><li>Ustaw garrisony, by blokować odrodzenia przeciwnika.</li></ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="map-card" data-map="hill400">
+          <div class="thumb">Hill 400</div>
+          <h3>Hill 400</h3>
+          <p>Górzysty teren — walka pod górę.</p>
+          <div class="map-details" hidden>
+            <div class="sides">
+              <div class="side">
+                <h4>Atak</h4>
+                <ul class="tips"><li>Zabezpieczaj podejścia i używaj artylerii do obniżenia obrony na szczycie.</li><li>Flankuj zbocza, by zaskoczyć obrońców.</li></ul>
+              </div>
+              <div class="side">
+                <h4>Obrona</h4>
+                <ul class="tips"><li>Ustaw MG na przewyższeniach; kontroluj podejścia do wzgórza.</li><li>Nie pozwól atakującym zdobyć stałych garrisonów u podnóża.</li></ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="map-card" data-map="kharkov">
+          <div class="thumb">Kharkov</div>
+          <h3>Kharkov</h3>
+          <p>Zimowe ruiny i bagna — trudne do obrony.</p>
+          <div class="map-details" hidden>
+            <div class="sides">
+              <div class="side">
+                <h4>Atak</h4>
+                <ul class="tips"><li>Priorytet — zabezpieczyć garrisony prowadzące na front.</li><li>Wykorzystuj boczne trasy by ominąć mocne punkty obronne.</li></ul>
+              </div>
+              <div class="side">
+                <h4>Obrona</h4>
+                <ul class="tips"><li>Ustaw spójne linie obrony wzdłuż torów i mostów.</li><li>Osłaniaj mokradła, by odstraszyć pojazdy przeciwnika.</li></ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="map-card" data-map="kursk">
+          <div class="thumb">Kursk</div>
+          <h3>Kursk</h3>
+          <p>Otwarte równiny i okopy — królestwo snajperów.</p>
+          <div class="map-details" hidden>
+            <div class="sides">
+              <div class="side">
+                <h4>Atak</h4>
+                <ul class="tips"><li>Używaj osłon artyleryjskich i wspieraj natarcia ruchem czołgów.</li><li>Stawiaj garrisony w pobliżu okopów, by utrzymać odrodzenia.</li></ul>
+              </div>
+              <div class="side">
+                <h4>Obrona</h4>
+                <ul class="tips"><li>Snajperzy oraz MG trzymają długie linie; kontroluj trasy podejścia.</li><li>Zadbaj o osłonę piechoty podczas walki w otwartym terenie.</li></ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="map-card" data-map="remagen">
+          <div class="thumb">Remagen</div>
+          <h3>Remagen</h3>
+          <p>Most jest centralnym punktem — kluczowa kontrola przeprawy.</p>
+          <div class="map-details" hidden>
+            <div class="sides">
+              <div class="side">
+                <h4>Atak</h4>
+                <ul class="tips"><li>Skoncentruj atak na zabezpieczeniu mostu i odcięciu obrońców.</li><li>Używaj dymu i artylerii przed forsowaniem przeprawy.</li></ul>
+              </div>
+              <div class="side">
+                <h4>Obrona</h4>
+                <ul class="tips"><li>Ustaw stanowiska na podejściach do mostu; ostrzeliwuj każdą próbę przeprawy.</li><li>Czołgi na wysokościach dają przewagę ogniową.</li></ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="map-card" data-map="sme">
+          <div class="thumb">Sainte‑Mère‑Église</div>
+          <h3>Sainte‑Mère‑Église (SME)</h3>
+          <p>Długie ulice i przesmyki — ostre starcia miejskie.</p>
+          <div class="map-details" hidden>
+            <div class="sides">
+              <div class="side">
+                <h4>Atak</h4>
+                <ul class="tips"><li>Upewnij się, że masz odrodzenia i wsparcie przy wchodzeniu do miasteczka.</li><li>Stosuj zmasowane wejścia i kontroluj skrzyżowania.</li></ul>
+              </div>
+              <div class="side">
+                <h4>Obrona</h4>
+                <ul class="tips"><li>Chroń budynki przy ulicach i ustaw garrisony przed wejściami do miasta.</li><li>Ustaw miny/pułapki w wąskich przejściach.</li></ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- maps not in ESTNN article but on Wiki -->
+        <div class="map-card" data-map="el_alamein">
+          <div class="thumb">El Alamein</div>
+          <h3>El Alamein</h3>
+          <p>Pustynny krajobraz — długie linie widzenia, zagrożenie MG.</p>
+          <div class="map-details" hidden>
+            <div class="sides">
+              <div class="side">
+                <h4>Atak</h4>
+                <ul class="tips"><li>Użyj osłon dymnych i czołgów do przełamywania długich linii obrony.</li><li>Koordynuj artylerię, żeby skłonić obrońców do przesunięcia.</li></ul>
+              </div>
+              <div class="side">
+                <h4>Obrona</h4>
+                <ul class="tips"><li>Ustaw karabiny maszynowe w punktach o szerokim polu ostrzału — mogą znacząco spowolnić natarcie.</li><li>Blokuj kluczowe trasy i osłaniaj stanowiska piechoty.</li></ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="map-card" data-map="mortain">
+          <div class="thumb">Mortain</div>
+          <h3>Mortain</h3>
+          <p>Mieszanka pól i małych miasteczek — trudna koordynacja czołgów.</p>
+          <div class="map-details" hidden>
+            <div class="sides">
+              <div class="side">
+                <h4>Atak</h4>
+                <ul class="tips"><li>Czołgi aktywne, lecz zawsze osłaniane przez piechotę.</li><li>Używaj oskrzydlających manewrów aby ominąć mocne punkty.</li></ul>
+              </div>
+              <div class="side">
+                <h4>Obrona</h4>
+                <ul class="tips"><li>Skup się na punktach, gdzie czołgi muszą zwolnić — tam umieść pułapki i Panzerfausty.</li><li>Zabezpiecz centrum miasteczka, by ograniczyć ruch przeciwnika.</li></ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="map-card" data-map="tobruk">
+          <div class="thumb">Tobruk</div>
+          <h3>Tobruk</h3>
+          <p>Pustynny teren z elementami portowymi — czołgi i długa obserwacja.</p>
+          <div class="map-details" hidden>
+            <div class="sides">
+              <div class="side">
+                <h4>Atak</h4>
+                <ul class="tips"><li>Wykorzystuj pojazdy i osłony do przesuwania się po otwartym terenie.</li><li>Skoordynuj z artylerią, żeby niszczyć mocne punkty obronne.</li></ul>
+              </div>
+              <div class="side">
+                <h4>Obrona</h4>
+                <ul class="tips"><li>Dobra kontrola pozycji przy nabrzeżu i na wydmach ograniczy ruch atakujących.</li><li>Ustawienia wież i MG na przewyższeniach działają dobrze.</li></ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="map-card" data-map="elsenborn">
+          <div class="thumb">Elsenborn Ridge</div>
+          <h3>Elsenborn Ridge</h3>
+          <p>Zaśnieżone wzgórza — element pogodowy (zamieć) wpływa na rozgrywkę.</p>
+          <div class="map-details" hidden>
+            <div class="sides">
+              <div class="side">
+                <h4>Atak</h4>
+                <ul class="tips"><li>Użyj zaskoczenia w trudnych warunkach pogodowych; trzymaj osłony przed szturmem.</li><li>Kontroluj drogę wiodącą do portu (kluczowy cel historyczny).</li></ul>
+              </div>
+              <div class="side">
+                <h4>Obrona</h4>
+                <ul class="tips"><li>Wykorzystaj wyższe pozycje i pogodę do ograniczenia widoczności przeciwnika.</li><li>Zabezpiecz drogi i punkty przejścia, by utrudnić natarcie.</li></ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <section id="tips" style="display:none">
+      <h2>Ogólne taktyki i porady</h2>
+      <p class="lead">Kilka uniwersalnych wskazówek, które działają na większości map:</p>
+      <ul>
+        <li>Garrisony = klucz. Buduj najpierw backline, potem frontline.</li>
+        <li>Komunikacja z dowódcą i artylerią potrafi przechylić wynik bitwy.</li>
+        <li>Nie atakuj sam — koordynowane natarcie ma dużo większą szansę powodzenia.</li>
+      </ul>
+    </section>
+
+    <section id="admin" style="display:none">
+      <h2>Panel administratora — dodaj nowe kampy</h2>
+      <form id="campForm">
+        <label for="campMap">Wybierz mapę:</label>
+        <select id="campMap" name="campMap" required>
+          <option value="utah">Utah Beach</option>
+          <option value="omaha">Omaha Beach</option>
+          <option value="foy">Foy</option>
+          <option value="carentan">Carentan</option>
+          <option value="purple">Purple Heart Lane</option>
+          <option value="stalingrad">Stalingrad</option>
+          <option value="smdm">Sainte‑Marie‑du‑Mont</option>
+          <option value="hurtgen">Hürtgen Forest</option>
+          <option value="driel">Driel</option>
+          <option value="hill400">Hill 400</option>
+          <option value="kharkov">Kharkov</option>
+          <option value="kursk">Kursk</option>
+          <option value="remagen">Remagen</option>
+          <option value="sme">Sainte‑Mère‑Église</option>
+          <option value="el_alamein">El Alamein</option>
+          <option value="mortain">Mortain</option>
+          <option value="tobruk">Tobruk</option>
+          <option value="elsenborn">Elsenborn Ridge</option>
+        </select>
+
+        <label for="campTitle">Nazwa miejscówki:</label>
+        <input type="text" id="campTitle" name="campTitle" required />
+        <label for="campDesc">Opis miejscówki:</label>
+        <textarea id="campDesc" name="campDesc" rows="3" required></textarea>
+        <button type="submit">Dodaj miejscówkę</button>
+      </form>
+    </section>
+
+    <footer>
+      <small>Informacje o mapach i poradniki bazowane na materiałach społecznościowych i przewodnikach (m.in. ESTNN, Wiki HLL, poradniki video). Jeśli chcesz rozwinąć konkretną mapę — daj znać, rozbuduję szczegóły i dodam ilustracje/tacmapy.</small>
+    </footer>
+  </div>
+
+  <script>
+    // simple nav
+    document.querySelectorAll('#mainNav button').forEach(btn=>btn.addEventListener('click', e=>{
+      document.querySelectorAll('#mainNav button').forEach(b=>b.classList.remove('active'));
+      e.currentTarget.classList.add('active');
+      const target = e.currentTarget.dataset.target;
+      document.querySelectorAll('section').forEach(s=>s.style.display='none');
+      document.getElementById(target).style.display='block';
+    }));
+
+    // map card expand
+    document.querySelectorAll('.map-card').forEach(card=>{
+      card.addEventListener('click', ()=>{
+        const details = card.querySelector('.map-details');
+        details.hidden = !details.hidden;
+        // scroll into view if opening
+        if(!details.hidden) details.scrollIntoView({behavior:'smooth',block:'center'});
+      });
+    });
+
+    // add camp
+    document.getElementById('campForm').addEventListener('submit', e=>{
+      e.preventDefault();
+      const mapKey = e.target.campMap.value;
+      const title = e.target.campTitle.value.trim();
+      const desc = e.target.campDesc.value.trim();
+      if(!title||!desc) return;
+      // find matching card
+      const card = Array.from(document.querySelectorAll('.map-card')).find(c=>c.dataset.map===mapKey);
+      if(card){
+        let details = card.querySelector('.map-details');
+        if(details.hidden) { details.hidden = false; details.scrollIntoView({behavior:'smooth',block:'center'}); }
+        const ul = details.querySelector('.tips') || document.createElement('ul');
+        const li = document.createElement('li'); li.textContent = title + ' – ' + desc;
+        ul.appendChild(li);
+        // ensure ul in the first side
+        const firstSide = details.querySelector('.side');
+        if(firstSide){
+          if(!firstSide.querySelector('ul')) firstSide.appendChild(ul);
+          else firstSide.querySelector('ul').appendChild(li);
+        }
+      }
+      e.target.reset();
+    });
+  </script>
+</body>
+</html>
